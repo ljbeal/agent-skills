@@ -53,6 +53,31 @@ Reproduce and explore every defect fully before creating its issue.
   was tried, and ask the reporter for environment details before creating
   the issue.
 
+## Duplicate check
+
+Before creating, search existing issues for the same root cause.
+
+- Search open **and** closed issues for each item: the key identifiers from
+  the description (class, method, file) plus the title's core terms. On
+  GitLab, `glab api "projects/<id>/issues?search=<term>&state=all"` (the
+  search covers title and description, is case-insensitive, and ANDs all
+  words rather than matching a phrase — query one distinctive identifier
+  per search).
+- If an open issue covers the same root cause, do not create a duplicate.
+  Report the existing issue and ask whether to work that issue or add a
+  comment there with the new information.
+- If only closed issues match, treat the match as a possible regression and
+  decide before creating:
+  - Same root cause as the closed issue (regression, or the original fix was
+    wrong): prefer **reopening** the closed issue and commenting with the new
+    reproduction and the change that likely caused the regression. Move its
+    milestone to the current release as an explicit, announced step.
+  - Different root cause, or closed as wontfix/duplicate/invalid: create a
+    new issue and name the related closed issue in the first paragraph (for
+    example `Regression of #4` or `Related closed: #13`).
+  - Reopen or create is a human call. Present the closed match with the
+    recommendation and ask, as with the open-duplicate case.
+
 ## Workflow
 
 1. Discover the tracker tool and its conventions. Check the repository docs
@@ -65,10 +90,11 @@ Reproduce and explore every defect fully before creating its issue.
    or `glab milestone list --state active`) and pick the target milestone per
    the Milestones section: the single active one, or after asking, or a newly
    proposed one.
-2. For each item, create the issue with the tracker CLI, attached to its
-   milestone (on GitLab, `glab issue create --milestone <title>`). Pass
-   multi-line descriptions via a heredoc so the shell does not mangle them.
-   Collect every returned URL as it appears.
+2. For each item, run the Duplicate check. For every item without an existing
+   open issue, create it with the tracker CLI, attached to its milestone (on
+   GitLab, `glab issue create --milestone <title>`). Pass multi-line
+   descriptions via a heredoc so the shell does not mangle them. Collect
+   every returned URL as it appears.
 3. Verify with the tracker CLI that every item exists, is open, and is
    attached to the milestone it was created under
    (`scripts/glab_query.py issues --milestone <title>`).
@@ -80,7 +106,10 @@ Reproduce and explore every defect fully before creating its issue.
 
 - Do not create branches or merge requests in this skill.
 - Do not edit code in this skill.
-- Do not create an issue without a milestone unless the user explicitly
+- Do not create an issue for a root cause an open issue already covers.
+- Do not silently create an issue for a closed-issue match. A closed match
+  is a possible regression; present the reopen option before creating.
+- Never create an issue without a milestone unless the user explicitly
   declines one.
 - If the user has not specified priority order, do not invent one. Present the
   list and let the user choose.

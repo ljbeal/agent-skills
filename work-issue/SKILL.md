@@ -34,14 +34,16 @@ milestones`)
    active one (or ask which, per the `create-issues` skill's Milestones
    section) before proceeding: an issue being worked should always carry its
    target version.
-2. Create the branch from the development branch on a clean tree, using the
+2. Before starting any work, assign the issue to the currently authenticated
+   user. To get the correct user, use `glab auth status`.
+3. Create the branch from the development branch on a clean tree, using the
    repository naming convention. Keep the slug short: GitLab builds the merge
    commit subject as `Merge branch '<branch>' into '<target>'` and truncates
    long subjects in the commits list (width-based; ~72 chars is the safe cap).
    Cap the branch name at 40 chars, issue number included, so the full
    subject stays within ~72 chars. If the issue title would exceed that,
    shorten the slug to its most meaningful words and keep the issue number.
-3. Write the failing test first. The failing test is required only for
+4. Write the failing test first. The failing test is required only for
    issues with the core codebase. Skip it for issues that change no code,
    such as documentation.
    - Place it beside the tests for the affected area.
@@ -49,15 +51,15 @@ milestones`)
      exercised, shared fixtures, one class per behaviour.
    - Assert the target behaviour: no error on the failing path, and a
      round trip that preserves the data.
-4. Run the new test. Confirm it fails with the exact bug, not a collection or
+5. Run the new test. Confirm it fails with the exact bug, not a collection or
    fixture error.
-5. Run the surrounding test area to confirm no collateral breakage. Use the
+6. Run the surrounding test area to confirm no collateral breakage. Use the
    repository's parallel flags for large sections. Expected: only the new
    tests fail, everything else passes.
-6. Commit the tests following the repository commit convention, referencing
+7. Commit the tests following the repository commit convention, referencing
    the issue. Skip this step when no test applies.
-7. Push the branch.
-8. Create the merge request, attached to the issue's milestone
+8. Push the branch.
+9. Create the merge request, attached to the issue's milestone
    (on GitLab, `glab mr create --milestone <title>`). Title prefixed with the
    draft marker. Target: the development branch. Description: follow
    `references/mr-template.md`. End the description with the close link to the

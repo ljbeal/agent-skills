@@ -110,6 +110,13 @@ With `gh` (GitHub): `gh run list --branch <branch>` for the run,
    - Drop the draft marker from the merge request title if one is still
      present.
    - Merge the merge request with the repository merge style.
+   - Clean up the local repository after the merge: switch to the
+     development branch (the merge target) and fast-forward it
+     (`git checkout <dev> && git pull --ff-only`). Delete local branches
+     fully merged into the development branch (`git branch --merged
+     <dev>`, then `git branch -d`), and prune stale remote-tracking refs
+     with `git fetch --prune`. Never delete an unmerged or unrelated
+     branch without the human's explicit approval.
    - Post a short closing comment on the issue: review outcome plus the
      merge commit or merge request reference. Name any retried jobs.
    - Close the issue with the tracker CLI. If the close link did not auto-
